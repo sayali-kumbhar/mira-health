@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MIRA — Medical Intelligence Robotic Automation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:         #070d14;
+    --surface:    #0d1b2a;
+    --card:       #111e2e;
+    --border:     #1a2e42;
+    --accent:     #00c8a0;
+    --accent2:    #0084ff;
+    --danger:     #ff4b6e;
+    --warn:       #ffb547;
+    --text:       #e8f0f8;
+    --muted:      #5a7a95;
+    --font-body:  'DM Sans', sans-serif;
+    --font-mono:  'Space Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Grid Noise Overlay ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,200,160,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,200,160,.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Header ── */
+  header {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 40px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(13,27,42,.9);
+    backdrop-filter: blur(12px);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-icon {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  .logo-text h1 {
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    letter-spacing: .08em;
+    color: var(--accent);
+  }
+
+  .logo-text p {
+    font-size: .7rem;
+    color: var(--muted);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 28px;
+  }
+
+  .stat-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .stat-pill span:first-child {
+    font-family: var(--font-mono);
+    font-size: 1.3rem;
+    color: var(--accent);
+  }
+
+  .stat-pill span:last-child {
+    font-size: .65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+  }
+
+  /* ── Layout ── */
+  .layout {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 75px);
+  }
+
+  /* ── Sidebar / Form Panel ── */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+    padding: 28px 28px 40px;
+    overflow-y: auto;
+    max-height: calc(100vh - 75px);
+  }
+
+  .panel-title {
+    font-family: var(--font-mono);
+    font-size: .75rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  label {
+    display: block;
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  input {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: .9rem;
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+  }
+
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,200,160,.12);
+  }
+
+  input::placeholder { color: var(--muted); }
+
+  .blood-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+
+  .blood-field label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .unit-tag {
+    font-size: .6rem;
+    background: rgba(0,200,160,.12);
+    color: var(--accent);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-weight: 400;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: .88rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all .2s;
+    letter-spacing: .02em;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #00a882);
+    color: #070d14;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,200,160,.3); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    width: 100%;
+    margin-top: 6px;
+  }
+
+  .btn-secondary:hover { border-color: var(--muted); color: var(--text); }
+
+  .btn-sm {
+    padding: 6px 12px;
+    font-size: .78rem;
+    border-radius: 6px;
+  }
+
+  .btn-edit   { background: rgba(0,132,255,.15); color: var(--accent2); border: 1px solid rgba(0,132,255,.3); }
+  .btn-delete { background: rgba(255,75,110,.12); color: var(--danger);  border: 1px solid rgba(255,75,110,.3); }
+  .btn-edit:hover   { background: rgba(0,132,255,.25); }
+  .btn-delete:hover { background: rgba(255,75,110,.22); }
+
+  .form-errors {
+    background: rgba(255,75,110,.1);
+    border: 1px solid rgba(255,75,110,.3);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: none;
+  }
+
+  .form-errors li {
+    font-size: .82rem;
+    color: var(--danger);
+    margin-left: 14px;
+    margin-top: 3px;
+  }
+
+  .ai-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(0,200,160,.08);
+    border: 1px solid rgba(0,200,160,.2);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: .7rem;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    letter-spacing: .06em;
+    margin-bottom: 18px;
+  }
+
+  .pulse {
+    width: 7px; height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: .4; transform: scale(.7); }
+  }
+
+  /* ── Main Content ── */
+  .main {
+    padding: 28px 32px;
+    overflow-y: auto;
+    max-height: calc(100vh - 75px);
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+    gap: 14px;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    max-width: 340px;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .search-wrap input {
+    padding-left: 38px;
+    background: var(--card);
+  }
+
+  .records-label {
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    color: var(--muted);
+    letter-spacing: .08em;
+  }
+
+  /* ── Table ── */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .86rem;
+  }
+
+  thead {
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: .65rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 13px 16px;
+    border-bottom: 1px solid rgba(26,46,66,.6);
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  tbody tr {
+    transition: background .15s;
+  }
+
+  tbody tr:hover { background: rgba(0,200,160,.04); }
+
+  .name-cell {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .email-cell {
+    color: var(--muted);
+    font-size: .8rem;
+  }
+
+  .val-cell {
+    font-family: var(--font-mono);
+    font-size: .82rem;
+  }
+
+  .val-hi  { color: var(--danger); }
+  .val-ok  { color: var(--accent); }
+  .val-mid { color: var(--warn); }
+
+  .remarks-cell {
+    max-width: 260px;
+    font-size: .8rem;
+    color: #8facc2;
+    line-height: 1.5;
+  }
+
+  .actions-cell {
+    display: flex;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  /* ── Empty State ── */
+  .empty-state {
+    text-align: center;
+    padding: 64px 20px;
+    color: var(--muted);
+  }
+
+  .empty-state .icon { font-size: 3rem; margin-bottom: 14px; opacity: .4; }
+  .empty-state p { font-size: .9rem; }
+
+  /* ── Loading Spinner ── */
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(0,200,160,.2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    display: none;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Toast ── */
+  #toast {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: .88rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.5);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all .3s cubic-bezier(.34,1.56,.64,1);
+    z-index: 1000;
+    max-width: 340px;
+  }
+
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast.success { border-color: rgba(0,200,160,.4); }
+  #toast.error   { border-color: rgba(255,75,110,.4); }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(7,13,20,.85);
+    backdrop-filter: blur(6px);
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    width: 420px;
+    max-width: 94vw;
+    transform: scale(.94);
+    transition: transform .25s;
+  }
+
+  .modal-overlay.open .modal { transform: scale(1); }
+
+  .modal h3 {
+    font-family: var(--font-mono);
+    font-size: .95rem;
+    margin-bottom: 12px;
+    color: var(--danger);
+  }
+
+  .modal p { font-size: .88rem; color: var(--muted); line-height: 1.6; }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  .modal-actions .btn { flex: 1; }
+
+  .btn-confirm {
+    background: var(--danger);
+    color: white;
+    border: none;
+  }
+
+  .btn-confirm:hover { background: #e63560; }
+
+  .btn-cancel {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .btn-cancel:hover { color: var(--text); border-color: var(--muted); }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { max-height: none; }
+    .main { max-height: none; }
+    header { padding: 14px 20px; }
+    .header-stats { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🧬</div>
+    <div class="logo-text">
+      <h1>MIRA</h1>
+      <p>Medical Intelligence Robotic Automation</p>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill">
+      <span id="total-count">0</span>
+      <span>Total Patients</span>
+    </div>
+  </div>
+</header>
+
+<!-- Layout -->
+<div class="layout">
+
+  <!-- Sidebar: Add / Edit Form -->
+  <aside class="sidebar">
+    <p class="panel-title">Patient Record</p>
+
+    <div class="ai-badge">
+      <div class="pulse"></div>
+      AI Health Analysis Active
+    </div>
+
+    <ul class="form-errors" id="form-errors"></ul>
+
+    <input type="hidden" id="edit-id"/>
+
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="f-name" placeholder="e.g. Riya Sharma"/>
+    </div>
+
+    <div class="form-group">
+      <label>Date of Birth</label>
+      <input type="date" id="f-dob" max=""/>
+    </div>
+
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" id="f-email" placeholder="patient@example.com"/>
+    </div>
+
+    <p class="panel-title" style="margin-top:20px;">Blood Test Results</p>
+
+    <div class="blood-grid">
+      <div class="blood-field form-group">
+        <label>Glucose <span class="unit-tag">mg/dL</span></label>
+        <input type="number" id="f-glucose" placeholder="95" min="0" step="0.1"/>
+      </div>
+      <div class="blood-field form-group">
+        <label>Haemoglobin <span class="unit-tag">g/dL</span></label>
+        <input type="number" id="f-haemoglobin" placeholder="13.5" min="0" step="0.1"/>
+      </div>
+      <div class="blood-field form-group">
+        <label>Cholesterol <span class="unit-tag">mg/dL</span></label>
+        <input type="number" id="f-cholesterol" placeholder="180" min="0" step="0.1"/>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="submit-btn" onclick="submitForm()">
+      <span id="submit-spinner" class="spinner"></span>
+      <span id="submit-text">✦ Add Patient &amp; Analyse</span>
+    </button>
+    <button class="btn btn-secondary" id="cancel-btn" onclick="cancelEdit()" style="display:none">
+      ✕ Cancel Edit
+    </button>
+  </aside>
+
+  <!-- Main: Records Table -->
+  <main class="main">
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" id="search-input" placeholder="Search by name or email…" oninput="searchPatients()"/>
+      </div>
+      <span class="records-label" id="records-label"></span>
+    </div>
+
+    <div class="table-wrap">
+      <table id="patient-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Patient</th>
+            <th>DOB</th>
+            <th>Glucose</th>
+            <th>Haemoglobin</th>
+            <th>Cholesterol</th>
+            <th>AI Remarks</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <tr><td colspan="8"><div class="empty-state"><div class="icon">🫀</div><p>No patient records yet.<br>Add the first record using the form.</p></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal">
+    <h3>⚠ Confirm Deletion</h3>
+    <p>Are you sure you want to permanently delete this patient record? This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-confirm" id="confirm-delete-btn">Delete Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+  // ── Set max date for DOB ──────────────────────────────────────────────────
+  document.getElementById('f-dob').max = new Date().toISOString().split('T')[0];
+
+  let deleteTargetId = null;
+
+  // ── Toast ─────────────────────────────────────────────────────────────────
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.className = `show ${type}`;
+    t.innerHTML = (type === 'success' ? '✓ ' : '✕ ') + msg;
+    setTimeout(() => t.className = '', 3200);
+  }
+
+  // ── Load Patients ─────────────────────────────────────────────────────────
+  async function loadPatients(q = '') {
+    const res  = await fetch('/api/patients' + (q ? `?q=${encodeURIComponent(q)}` : ''));
+    const data = await res.json();
+    if (!data.success) return;
+    renderTable(data.patients);
+    document.getElementById('total-count').textContent = data.patients.length;
+    document.getElementById('records-label').textContent =
+      data.patients.length + ' record' + (data.patients.length !== 1 ? 's' : '');
+  }
+
+  // ── Value Colouring ───────────────────────────────────────────────────────
+  function glucoseClass(v)     { return v > 125 ? 'val-hi' : v < 70 ? 'val-mid' : 'val-ok'; }
+  function haemoglobinClass(v) { return v < 12  ? 'val-hi' : v > 17.5 ? 'val-mid' : 'val-ok'; }
+  function cholesterolClass(v) { return v >= 240 ? 'val-hi' : v >= 200 ? 'val-mid' : 'val-ok'; }
+
+  // ── Render Table ──────────────────────────────────────────────────────────
+  function renderTable(patients) {
+    const tbody = document.getElementById('table-body');
+    if (!patients.length) {
+      tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="icon">🫀</div><p>No matching records found.</p></div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = patients.map((p, i) => `
+      <tr>
+        <td style="color:var(--muted);font-family:var(--font-mono);font-size:.75rem">${i+1}</td>
+        <td>
+          <div class="name-cell">${esc(p.full_name)}</div>
+          <div class="email-cell">${esc(p.email)}</div>
+        </td>
+        <td style="color:var(--muted);font-size:.82rem">${p.dob}</td>
+        <td class="val-cell ${glucoseClass(p.glucose)}">${p.glucose}</td>
+        <td class="val-cell ${haemoglobinClass(p.haemoglobin)}">${p.haemoglobin}</td>
+        <td class="val-cell ${cholesterolClass(p.cholesterol)}">${p.cholesterol}</td>
+        <td class="remarks-cell">${esc(p.remarks || '—')}</td>
+        <td>
+          <div class="actions-cell">
+            <button class="btn btn-sm btn-edit"   onclick="editPatient(${p.id})">Edit</button>
+            <button class="btn btn-sm btn-delete" onclick="confirmDelete(${p.id})">Delete</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function esc(str) {
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  // ── Search ────────────────────────────────────────────────────────────────
+  let searchTimer;
+  function searchPatients() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => loadPatients(document.getElementById('search-input').value), 300);
+  }
+
+  // ── Submit (Create / Update) ──────────────────────────────────────────────
+  async function submitForm() {
+    const editId = document.getElementById('edit-id').value;
+    const body = {
+      full_name:   document.getElementById('f-name').value,
+      dob:         document.getElementById('f-dob').value,
+      email:       document.getElementById('f-email').value,
+      glucose:     document.getElementById('f-glucose').value,
+      haemoglobin: document.getElementById('f-haemoglobin').value,
+      cholesterol: document.getElementById('f-cholesterol').value,
+    };
+
+    setLoading(true);
+    clearErrors();
+
+    const url    = editId ? `/api/patients/${editId}` : '/api/patients';
+    const method = editId ? 'PUT' : 'POST';
+
+    try {
+      const res  = await fetch(url, { method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+      const data = await res.json();
+
+      if (!data.success) {
+        showErrors(data.errors);
+      } else {
+        showToast(editId ? 'Patient record updated.' : 'Patient added & AI analysis complete!');
+        resetForm();
+        loadPatients();
+      }
+    } catch (e) {
+      showErrors(['Network error. Please try again.']);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function setLoading(on) {
+    document.getElementById('submit-spinner').style.display = on ? 'block' : 'none';
+    document.getElementById('submit-text').textContent = on
+      ? (document.getElementById('edit-id').value ? 'Updating…' : 'Analysing with AI…')
+      : (document.getElementById('edit-id').value ? '✦ Update Patient' : '✦ Add Patient & Analyse');
+    document.getElementById('submit-btn').disabled = on;
+  }
+
+  // ── Edit ─────────────────────────────────────────────────────────────────
+  async function editPatient(id) {
+    const res  = await fetch(`/api/patients/${id}`);
+    const data = await res.json();
+    if (!data.success) return;
+    const p = data.patient;
+
+    document.getElementById('edit-id').value      = p.id;
+    document.getElementById('f-name').value        = p.full_name;
+    document.getElementById('f-dob').value         = p.dob;
+    document.getElementById('f-email').value       = p.email;
+    document.getElementById('f-glucose').value     = p.glucose;
+    document.getElementById('f-haemoglobin').value = p.haemoglobin;
+    document.getElementById('f-cholesterol').value = p.cholesterol;
+
+    document.getElementById('submit-text').textContent = '✦ Update Patient';
+    document.getElementById('cancel-btn').style.display = 'block';
+    document.querySelector('.sidebar').scrollTo({ top: 0, behavior: 'smooth' });
+    clearErrors();
+  }
+
+  function cancelEdit() {
+    resetForm();
+  }
+
+  function resetForm() {
+    document.getElementById('edit-id').value = '';
+    ['f-name','f-dob','f-email','f-glucose','f-haemoglobin','f-cholesterol'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('submit-text').textContent = '✦ Add Patient & Analyse';
+    document.getElementById('cancel-btn').style.display = 'none';
+    clearErrors();
+  }
+
+  // ── Delete ────────────────────────────────────────────────────────────────
+  function confirmDelete(id) {
+    deleteTargetId = id;
+    document.getElementById('delete-modal').classList.add('open');
+  }
+
+  function closeModal() {
+    deleteTargetId = null;
+    document.getElementById('delete-modal').classList.remove('open');
+  }
+
+  document.getElementById('confirm-delete-btn').onclick = async () => {
+    if (!deleteTargetId) return;
+    const res  = await fetch(`/api/patients/${deleteTargetId}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (data.success) {
+      showToast('Patient record deleted.', 'error');
+      loadPatients(document.getElementById('search-input').value);
+    }
+    closeModal();
+  };
+
+  // ── Errors ────────────────────────────────────────────────────────────────
+  function showErrors(errors) {
+    const el = document.getElementById('form-errors');
+    el.innerHTML = errors.map(e => `<li>${e}</li>`).join('');
+    el.style.display = 'block';
+  }
+
+  function clearErrors() {
+    const el = document.getElementById('form-errors');
+    el.innerHTML = '';
+    el.style.display = 'none';
+  }
+
+  // ── Init ──────────────────────────────────────────────────────────────────
+  loadPatients();
+</script>
+</body>
+</html>
